@@ -1,0 +1,44 @@
+[project]
+name = "voicee-kokoro"
+version = "0.1.0"
+description = "Kokoro-82M engine worker for Voicee"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kokoro==0.9.4",
+    "misaki[en,ja,zh]==0.9.4",
+    # The Japanese dictionary. The full unidic needs a separate 500 MB download.
+    "unidic-lite",
+    "numpy",
+    "huggingface-hub",
+    # Installed up front so nothing is downloaded during the first request.
+    "en-core-web-sm",
+]
+
+[project.optional-dependencies]
+cpu = ["torch"]
+cuda = ["torch"]
+
+[tool.uv]
+package = false
+# The tested version. Later ones drop torch.jit.script, which spaCy's plugins need.
+constraint-dependencies = ["torch==2.11.0"]
+# An empty shell without its separate download, and it would be picked over unidic-lite.
+override-dependencies = ["unidic ; python_version < '3'"]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+torch = [
+    { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cuda", extra = "cuda", marker = "sys_platform != 'darwin'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

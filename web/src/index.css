@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --page: #ffffff;
+  --panel: #f5f6f8;
+  --raised: #ffffff;
+  --line: #dfe2e8;
+  --ink: #14171f;
+  --soft: #575e6d;
+  --accent: #2447e8;
+  --accent-strong: #1a37c2;
+  --accent-tint: #e9edff;
+  --on-accent: #ffffff;
+  --good: #14774a;
+  --warn: #8a5200;
+  --warn-tint: #fff3dc;
+  --bad: #c02437;
+  --bad-tint: #ffeaec;
+  color-scheme: light;
+}
+.dark {
+  --page: #101218;
+  --panel: #181b23;
+  --raised: #20242e;
+  --line: #323846;
+  --ink: #eef0f5;
+  --soft: #a5adbd;
+  --accent: #8ea2ff;
+  --accent-strong: #a9b8ff;
+  --accent-tint: #232b52;
+  --on-accent: #0d1330;
+  --good: #63d39d;
+  --warn: #f5c272;
+  --warn-tint: #38290f;
+  --bad: #ff8f9b;
+  --bad-tint: #40181f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-page text-ink font-sans antialiased; font-size: 15px; line-height: 1.5; }
+  button, [role="button"], select, label[for] { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::placeholder { color: var(--soft); opacity: 1; }
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply text-base font-semibold; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

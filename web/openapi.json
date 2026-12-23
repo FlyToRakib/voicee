@@ -1,0 +1,2579 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Voicee API",
+  "description": "Local text-to-speech with files, long jobs and realtime streaming.",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/v1/audio/speech": {
+   "post": {
+    "tags": [
+     "Speech"
+    ],
+    "summary": "Create Speech",
+    "description": "Generate speech. Works with OpenAI clients. Audio is sent while it is generated.",
+    "operationId": "create_speech_v1_audio_speech_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpeechRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Audio",
+      "content": {
+       "audio/mpeg": {}
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/realtime/tokens": {
+   "post": {
+    "tags": [
+     "Realtime"
+    ],
+    "summary": "Create Token",
+    "description": "Make a short-lived token, for browsers that cannot send an Authorization header.",
+    "operationId": "create_token_v1_realtime_tokens_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TokenRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Token"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/models": {
+   "get": {
+    "tags": [
+     "Models and voices"
+    ],
+    "summary": "List Models",
+    "operationId": "list_models_v1_models_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response List Models V1 Models Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/voices": {
+   "get": {
+    "tags": [
+     "Models and voices"
+    ],
+    "summary": "List Voices",
+    "operationId": "list_voices_v1_voices_get",
+    "parameters": [
+     {
+      "name": "model",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Model"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Language"
+      }
+     },
+     {
+      "name": "gender",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Gender"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VoiceList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/voices/{voice_id}/preview": {
+   "get": {
+    "tags": [
+     "Models and voices"
+    ],
+    "summary": "Preview Voice",
+    "description": "A short sample. Made once, then kept.",
+    "operationId": "preview_voice_v1_voices__voice_id__preview_get",
+    "parameters": [
+     {
+      "name": "voice_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Voice Id"
+      }
+     },
+     {
+      "name": "model",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Model"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/engines": {
+   "get": {
+    "tags": [
+     "Models and voices"
+    ],
+    "summary": "List Engines",
+    "operationId": "list_engines_v1_engines_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EngineList"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/engines/{engine_id}/restart": {
+   "post": {
+    "tags": [
+     "Models and voices"
+    ],
+    "summary": "Restart Engine",
+    "operationId": "restart_engine_v1_engines__engine_id__restart_post",
+    "parameters": [
+     {
+      "name": "engine_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Engine Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EngineInfo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/jobs": {
+   "post": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "Create Job",
+    "description": "Queue one long voiceover with `input`, or a batch with `items`.",
+    "operationId": "create_job_v1_jobs_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "List Jobs",
+    "operationId": "list_jobs_v1_jobs_get",
+    "parameters": [
+     {
+      "name": "batch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Batch Id"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Active"
+      }
+     },
+     {
+      "name": "batches",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Batches"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 500,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "Get Job",
+    "operationId": "get_job_v1_jobs__job_id__get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/jobs/{job_id}/events": {
+   "get": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "Job Events",
+    "description": "Live progress as server-sent events. Ends when the job stops.",
+    "operationId": "job_events_v1_jobs__job_id__events_get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/jobs/{job_id}/audio": {
+   "get": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "Job Audio",
+    "description": "MP3 that can be played while the job is still running.",
+    "operationId": "job_audio_v1_jobs__job_id__audio_get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/jobs/{job_id}/cancel": {
+   "post": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "Cancel Job",
+    "operationId": "cancel_job_v1_jobs__job_id__cancel_post",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/jobs/{job_id}/retry": {
+   "post": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "Retry Job",
+    "operationId": "retry_job_v1_jobs__job_id__retry_post",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/batches/{batch_id}/download": {
+   "get": {
+    "tags": [
+     "Jobs"
+    ],
+    "summary": "Download Batch",
+    "description": "Every finished file of a batch, as one ZIP.",
+    "operationId": "download_batch_v1_batches__batch_id__download_get",
+    "parameters": [
+     {
+      "name": "batch_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Batch Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/generations": {
+   "get": {
+    "tags": [
+     "History"
+    ],
+    "summary": "List Generations",
+    "operationId": "list_generations_v1_generations_get",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Search"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 30,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GenerationList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/generations/{generation_id}": {
+   "get": {
+    "tags": [
+     "History"
+    ],
+    "summary": "Get Generation",
+    "operationId": "get_generation_v1_generations__generation_id__get",
+    "parameters": [
+     {
+      "name": "generation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Generation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Generation"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "History"
+    ],
+    "summary": "Rename Generation",
+    "operationId": "rename_generation_v1_generations__generation_id__patch",
+    "parameters": [
+     {
+      "name": "generation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Generation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RenameRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Generation"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "History"
+    ],
+    "summary": "Delete Generation",
+    "operationId": "delete_generation_v1_generations__generation_id__delete",
+    "parameters": [
+     {
+      "name": "generation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Generation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/generations/{generation_id}/audio": {
+   "get": {
+    "tags": [
+     "History"
+    ],
+    "summary": "Generation Audio",
+    "operationId": "generation_audio_v1_generations__generation_id__audio_get",
+    "parameters": [
+     {
+      "name": "generation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Generation Id"
+      }
+     },
+     {
+      "name": "download",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Download"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/presets": {
+   "get": {
+    "tags": [
+     "Presets"
+    ],
+    "summary": "List Presets",
+    "operationId": "list_presets_v1_presets_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PresetList"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Presets"
+    ],
+    "summary": "Create Preset",
+    "description": "Save settings under a name. Saving an existing name replaces it.",
+    "operationId": "create_preset_v1_presets_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PresetRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Preset"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/presets/{preset_id}": {
+   "delete": {
+    "tags": [
+     "Presets"
+    ],
+    "summary": "Delete Preset",
+    "operationId": "delete_preset_v1_presets__preset_id__delete",
+    "parameters": [
+     {
+      "name": "preset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Preset Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/dictionary": {
+   "get": {
+    "tags": [
+     "Pronunciation"
+    ],
+    "summary": "List Words",
+    "operationId": "list_words_v1_dictionary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WordList"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Pronunciation"
+    ],
+    "summary": "Save Word",
+    "description": "Add a word. Saving an existing word replaces it.",
+    "operationId": "save_word_v1_dictionary_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WordRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Word"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/dictionary/{word_id}": {
+   "delete": {
+    "tags": [
+     "Pronunciation"
+    ],
+    "summary": "Delete Word",
+    "operationId": "delete_word_v1_dictionary__word_id__delete",
+    "parameters": [
+     {
+      "name": "word_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Word Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/keys": {
+   "get": {
+    "tags": [
+     "API keys"
+    ],
+    "summary": "List Keys",
+    "operationId": "list_keys_v1_keys_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiKeyList"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "API keys"
+    ],
+    "summary": "Create Key",
+    "operationId": "create_key_v1_keys_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KeyRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NewApiKey"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/keys/{key_id}": {
+   "delete": {
+    "tags": [
+     "API keys"
+    ],
+    "summary": "Delete Key",
+    "operationId": "delete_key_v1_keys__key_id__delete",
+    "parameters": [
+     {
+      "name": "key_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/system": {
+   "get": {
+    "tags": [
+     "System"
+    ],
+    "summary": "System Info",
+    "operationId": "system_info_v1_system_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SystemInfo"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/settings": {
+   "patch": {
+    "tags": [
+     "System"
+    ],
+    "summary": "Update Settings",
+    "operationId": "update_settings_v1_settings_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SystemInfo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health/live": {
+   "get": {
+    "tags": [
+     "System"
+    ],
+    "summary": "Live",
+    "operationId": "live_health_live_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Live Health Live Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health/ready": {
+   "get": {
+    "tags": [
+     "System"
+    ],
+    "summary": "Ready",
+    "operationId": "ready_health_ready_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Ready Health Ready Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/metrics": {
+   "get": {
+    "tags": [
+     "System"
+    ],
+    "summary": "Metrics",
+    "operationId": "metrics_metrics_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ApiKey": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "speech"
+      ],
+      "title": "Role"
+     },
+     "prefix": {
+      "type": "string",
+      "title": "Prefix"
+     },
+     "created": {
+      "type": "number",
+      "title": "Created"
+     },
+     "last_used": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Used"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "role",
+     "prefix",
+     "created",
+     "last_used"
+    ],
+    "title": "ApiKey"
+   },
+   "ApiKeyList": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/ApiKey"
+      },
+      "type": "array",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "title": "ApiKeyList"
+   },
+   "AppSettings": {
+    "properties": {
+     "device": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "cuda",
+       "cpu"
+      ],
+      "title": "Device"
+     },
+     "history_days": {
+      "type": "integer",
+      "title": "History Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "device",
+     "history_days"
+    ],
+    "title": "AppSettings"
+   },
+   "Capabilities": {
+    "properties": {
+     "speed_min": {
+      "type": "number",
+      "title": "Speed Min"
+     },
+     "speed_max": {
+      "type": "number",
+      "title": "Speed Max"
+     },
+     "blending": {
+      "type": "boolean",
+      "title": "Blending"
+     },
+     "cloning": {
+      "type": "boolean",
+      "title": "Cloning"
+     },
+     "instructions": {
+      "type": "boolean",
+      "title": "Instructions"
+     },
+     "phonemes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Phonemes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "speed_min",
+     "speed_max",
+     "blending",
+     "cloning",
+     "instructions",
+     "phonemes"
+    ],
+    "title": "Capabilities"
+   },
+   "EngineInfo": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "license": {
+      "type": "string",
+      "title": "License"
+     },
+     "state": {
+      "type": "string",
+      "title": "State",
+      "description": "ready, downloading, loading, warming, restarting or failed"
+     },
+     "progress": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Progress"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "warning": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Warning"
+     },
+     "device": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device"
+     },
+     "device_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Name"
+     },
+     "default_voice": {
+      "type": "string",
+      "title": "Default Voice"
+     },
+     "sample_rate": {
+      "type": "integer",
+      "title": "Sample Rate"
+     },
+     "capabilities": {
+      "$ref": "#/components/schemas/Capabilities"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "description",
+     "license",
+     "state",
+     "progress",
+     "error",
+     "warning",
+     "device",
+     "device_name",
+     "default_voice",
+     "sample_rate",
+     "capabilities"
+    ],
+    "title": "EngineInfo"
+   },
+   "EngineList": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/EngineInfo"
+      },
+      "type": "array",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "title": "EngineList"
+   },
+   "Generation": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "voice": {
+      "type": "string",
+      "title": "Voice"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/SavedOptions"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "mp3",
+       "wav",
+       "flac",
+       "opus",
+       "aac"
+      ],
+      "title": "Format"
+     },
+     "duration": {
+      "type": "number",
+      "title": "Duration"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     },
+     "peaks": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Peaks"
+     },
+     "created": {
+      "type": "number",
+      "title": "Created"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "text",
+     "voice",
+     "settings",
+     "format",
+     "duration",
+     "size",
+     "peaks",
+     "created"
+    ],
+    "title": "Generation"
+   },
+   "GenerationList": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/Generation"
+      },
+      "type": "array",
+      "title": "Data"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "total"
+    ],
+    "title": "GenerationList"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Job": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "batch_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Batch Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/SavedOptions"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "completed",
+       "failed",
+       "cancelled"
+      ],
+      "title": "Status"
+     },
+     "progress": {
+      "type": "number",
+      "title": "Progress"
+     },
+     "chunks_done": {
+      "type": "integer",
+      "title": "Chunks Done"
+     },
+     "chunks_total": {
+      "type": "integer",
+      "title": "Chunks Total"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "generation_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Generation Id"
+     },
+     "created": {
+      "type": "number",
+      "title": "Created"
+     },
+     "finished": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "batch_id",
+     "title",
+     "text",
+     "settings",
+     "status",
+     "progress",
+     "chunks_done",
+     "chunks_total",
+     "error",
+     "generation_id",
+     "created",
+     "finished"
+    ],
+    "title": "Job"
+   },
+   "JobItem": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "voice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice"
+     },
+     "speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "JobItem"
+   },
+   "JobList": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/Job"
+      },
+      "type": "array",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "title": "JobList"
+   },
+   "JobRequest": {
+    "properties": {
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "voice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice"
+     },
+     "speed": {
+      "type": "number",
+      "title": "Speed",
+      "default": 1.0
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "mp3",
+       "wav",
+       "flac",
+       "opus",
+       "aac"
+      ],
+      "title": "Format",
+      "default": "mp3"
+     },
+     "paragraph_pause": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Paragraph Pause",
+      "default": 0.6
+     },
+     "input": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Input"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "items": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/JobItem"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Items",
+      "description": "Use instead of input for a batch."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "JobRequest"
+   },
+   "KeyRequest": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "speech"
+      ],
+      "title": "Role",
+      "default": "speech"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "KeyRequest"
+   },
+   "NewApiKey": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "speech"
+      ],
+      "title": "Role"
+     },
+     "prefix": {
+      "type": "string",
+      "title": "Prefix"
+     },
+     "created": {
+      "type": "number",
+      "title": "Created"
+     },
+     "last_used": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Used"
+     },
+     "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "Shown only once."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "role",
+     "prefix",
+     "created",
+     "last_used",
+     "key"
+    ],
+    "title": "NewApiKey"
+   },
+   "Preset": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/SpeechOptions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "settings"
+    ],
+    "title": "Preset"
+   },
+   "PresetList": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/Preset"
+      },
+      "type": "array",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "title": "PresetList"
+   },
+   "PresetRequest": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/SpeechOptions"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "settings"
+    ],
+    "title": "PresetRequest"
+   },
+   "RenameRequest": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "RenameRequest"
+   },
+   "SavedOptions": {
+    "properties": {
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "voice": {
+      "type": "string",
+      "title": "Voice"
+     },
+     "speed": {
+      "type": "number",
+      "title": "Speed"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "mp3",
+       "wav",
+       "flac",
+       "opus",
+       "aac"
+      ],
+      "title": "Format"
+     },
+     "paragraph_pause": {
+      "type": "number",
+      "title": "Paragraph Pause"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model",
+     "voice",
+     "speed",
+     "format",
+     "paragraph_pause"
+    ],
+    "title": "SavedOptions"
+   },
+   "SettingsUpdate": {
+    "properties": {
+     "device": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "auto",
+         "cuda",
+         "cpu"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device"
+     },
+     "history_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3650.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "History Days"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SettingsUpdate"
+   },
+   "SpeechOptions": {
+    "properties": {
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "voice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice"
+     },
+     "speed": {
+      "type": "number",
+      "title": "Speed",
+      "default": 1.0
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "mp3",
+       "wav",
+       "flac",
+       "opus",
+       "aac"
+      ],
+      "title": "Format",
+      "default": "mp3"
+     },
+     "paragraph_pause": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Paragraph Pause",
+      "default": 0.6
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SpeechOptions"
+   },
+   "SpeechRequest": {
+    "properties": {
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model",
+      "examples": [
+       "kokoro"
+      ]
+     },
+     "input": {
+      "type": "string",
+      "title": "Input",
+      "examples": [
+       "Welcome to Voicee."
+      ]
+     },
+     "voice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "$ref": "#/components/schemas/VoiceObject"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice",
+      "description": "A voice ID, or a blend such as af_heart(60)+af_bella(40)."
+     },
+     "speed": {
+      "type": "number",
+      "title": "Speed",
+      "default": 1.0
+     },
+     "response_format": {
+      "type": "string",
+      "enum": [
+       "mp3",
+       "wav",
+       "flac",
+       "opus",
+       "aac",
+       "pcm"
+      ],
+      "title": "Response Format",
+      "default": "mp3"
+     },
+     "stream_format": {
+      "type": "string",
+      "enum": [
+       "audio",
+       "sse"
+      ],
+      "title": "Stream Format",
+      "default": "audio"
+     },
+     "instructions": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instructions",
+      "description": "Not supported by Kokoro."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "input"
+    ],
+    "title": "SpeechRequest"
+   },
+   "SystemInfo": {
+    "properties": {
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/AppSettings"
+     },
+     "locked": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Locked",
+      "description": "Settings fixed by an environment variable."
+     },
+     "keys_required": {
+      "type": "boolean",
+      "title": "Keys Required"
+     },
+     "data_dir": {
+      "type": "string",
+      "title": "Data Dir"
+     },
+     "audio_bytes": {
+      "type": "integer",
+      "title": "Audio Bytes"
+     },
+     "generation_count": {
+      "type": "integer",
+      "title": "Generation Count"
+     },
+     "free_bytes": {
+      "type": "integer",
+      "title": "Free Bytes"
+     },
+     "max_input_chars": {
+      "type": "integer",
+      "title": "Max Input Chars"
+     },
+     "max_job_chars": {
+      "type": "integer",
+      "title": "Max Job Chars"
+     },
+     "waiting": {
+      "type": "integer",
+      "title": "Waiting"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "settings",
+     "locked",
+     "keys_required",
+     "data_dir",
+     "audio_bytes",
+     "generation_count",
+     "free_bytes",
+     "max_input_chars",
+     "max_job_chars",
+     "waiting"
+    ],
+    "title": "SystemInfo"
+   },
+   "Token": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token"
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token",
+     "expires_in"
+    ],
+    "title": "Token"
+   },
+   "TokenRequest": {
+    "properties": {
+     "scope": {
+      "type": "string",
+      "enum": [
+       "realtime",
+       "media"
+      ],
+      "title": "Scope",
+      "default": "realtime"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "TokenRequest"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "Voice": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language"
+     },
+     "language_name": {
+      "type": "string",
+      "title": "Language Name"
+     },
+     "gender": {
+      "type": "string",
+      "enum": [
+       "female",
+       "male"
+      ],
+      "title": "Gender"
+     },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "model",
+     "language",
+     "language_name",
+     "gender",
+     "grade"
+    ],
+    "title": "Voice"
+   },
+   "VoiceList": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/Voice"
+      },
+      "type": "array",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "title": "VoiceList"
+   },
+   "VoiceObject": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "title": "VoiceObject"
+   },
+   "Word": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "term": {
+      "type": "string",
+      "title": "Term"
+     },
+     "pronunciation": {
+      "type": "string",
+      "title": "Pronunciation"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "term",
+     "pronunciation"
+    ],
+    "title": "Word"
+   },
+   "WordList": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/Word"
+      },
+      "type": "array",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "title": "WordList"
+   },
+   "WordRequest": {
+    "properties": {
+     "term": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Term"
+     },
+     "pronunciation": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Pronunciation",
+      "description": "A respelling, or phonemes such as /v\u02c8Ysi/."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "term",
+     "pronunciation"
+    ],
+    "title": "WordRequest"
+   }
+  }
+ }
+}

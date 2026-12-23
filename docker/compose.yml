@@ -1,0 +1,31 @@
+# From the repository root:
+#   docker compose -f docker/compose.yml up -d            CPU
+#   docker compose -f docker/compose.yml --profile gpu up -d gpu   NVIDIA
+# Then read the first admin key:
+#   docker compose -f docker/compose.yml logs
+name: voicee
+
+x-voicee: &voicee
+  restart: unless-stopped
+  init: true
+  # Only this computer can connect. For a public server, put a reverse proxy with HTTPS in front.
+  ports: ["127.0.0.1:${VOICEE_PORT:-8880}:8880"]
+  volumes: ["voicee-data:/data"]
+
+services:
+  cpu:
+    <<: *voicee
+    image: voicee:cpu
+    build: { context: .., dockerfile: docker/Dockerfile, args: { VARIANT: cpu } }
+  gpu:
+    <<: *voicee
+    profiles: [gpu]
+    image: voicee:cuda
+    build: { context: .., dockerfile: docker/Dockerfile, args: { VARIANT: cuda } }
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+
+volumes:
+  voicee-data:
