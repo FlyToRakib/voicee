@@ -7,7 +7,7 @@ import { type Generation, type Job, api } from "@/lib/api";
 import { closeIf, finishLive, pause, play } from "@/lib/player";
 import { refresh, useEngine, useVoices } from "@/lib/queries";
 import { useStore } from "@/lib/store";
-import { clock, describeVoice, estimate, plural, scriptWarning } from "@/lib/text";
+import { clock, describeVoice, estimate, plural, scriptWarning, took } from "@/lib/text";
 
 const SAMPLE =
   "Welcome to Voicee. Type or paste your script here, choose a voice, and press Generate.\n\nEverything runs on your own computer, so your words stay private.";
@@ -16,14 +16,19 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The running job lives outside the page, so switching pages does not lose it. */
 let running: Job | null = null;
+let runningSince = 0;
+let lastSeconds: number | null = null;
 let notify = () => {};
 const update = (job: Job | null) => {
+  if (job?.status !== "running") runningSince = 0;
+  else runningSince ||= Date.now();
   running = job;
   notify();
 };
 
 async function generate(text: string, options: object) {
   try {
+    lastSeconds = null;
     pause();
     const [created] = (await api<{ data: Job[] }>("/v1/jobs", "POST", { input: text, ...options }))
       .data;
@@ -49,6 +54,7 @@ async function generate(text: string, options: object) {
     }
     if (job.status === "completed" && job.generation_id) {
       const item = await api<Generation>(`/v1/generations/${job.generation_id}`);
+      lastSeconds = item.generation_seconds;
       await finishLive(job.id, item);
       void refresh("history", "system");
     } else {
@@ -184,6 +190,12 @@ export function Studio() {
                     : job.progress >= 1
                       ? "Saving the file"
                       : "Generating"}
+                  {runningSince > 0 && (
+                    <span className="text-soft tabular-nums" aria-hidden>
+                      {"  ·  "}
+                      {clock((Date.now() - runningSince) / 1000)}
+                    </span>
+                  )}
                 </span>
                 <span className="tabular-nums">{Math.round(job.progress * 100)}%</span>
               </div>
@@ -194,6 +206,11 @@ export function Studio() {
             </div>
           ) : (
             <>
+              {lastSeconds != null && (
+                <p role="status" className="mb-2 text-center">
+                  Generated in {took(lastSeconds)}
+                </p>
+              )}
               <Button
                 variant="primary"
                 className="h-12 w-full text-base"

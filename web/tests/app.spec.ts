@@ -25,6 +25,7 @@ test("write, generate, play, download, then find it in History", async ({ page }
   await script(page).press("Control+Enter");
   await expect(player(page).getByText("A story about a lighthouse")).toBeVisible();
   await expect(player(page).getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByText(/^Generated in \d+\.\d s$/)).toBeVisible();
   const saving = page.waitForEvent("download");
   await player(page).getByRole("button", { name: "Download" }).click();
   expect((await saving).suggestedFilename()).toBe("A story about a lighthouse. It was tall.mp3");
@@ -33,6 +34,7 @@ test("write, generate, play, download, then find it in History", async ({ page }
   await page.getByRole("searchbox").fill("lighthouse");
   const item = page.getByRole("listitem").filter({ hasText: "lighthouse" });
   await expect(item).toHaveCount(1);
+  await expect(item.getByText(/audio\s+·\s+made in \d+\.\d s/)).toBeVisible();
   await item.getByRole("button", { name: "Rename" }).click();
   await page.getByRole("textbox", { name: "Title" }).fill("Lighthouse intro");
   await page.getByRole("button", { name: "Save" }).click();

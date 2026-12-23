@@ -625,6 +625,11 @@ export interface components {
             peaks: number[];
             /** Created */
             created: number;
+            /**
+             * Generation Seconds
+             * @description Time it took to make. Unknown for some older voiceovers.
+             */
+            generation_seconds: number | null;
         };
         /** GenerationList */
         GenerationList: {
@@ -668,6 +673,11 @@ export interface components {
             created: number;
             /** Finished */
             finished: number | null;
+            /**
+             * Generation Seconds
+             * @description Time spent generating, without waiting.
+             */
+            generation_seconds: number;
         };
         /** JobItem */
         JobItem: {

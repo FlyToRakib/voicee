@@ -9,7 +9,7 @@ import logging
 import shutil
 import time
 from collections import Counter
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 
 import numpy as np
@@ -263,6 +263,14 @@ class JobRunner:
         spec = self.speech.resolve(options["model"], options["voice"], options["speed"])
         folder = self._folder(job_id)
         folder.mkdir(exist_ok=True)
+        # Loading the model is waiting, not generating, so the clock starts after it.
+        await self._wait_for_engine(spec)
+        started = time.perf_counter()
+
+        def spent() -> float:
+            """Generation time so far, including work done before a restart or retry."""
+            return job["generation_seconds"] + time.perf_counter() - started
+
         self.storage.run("UPDATE jobs SET status = 'running' WHERE id = ?", job_id)
         self._notify()
         for row in self.storage.rows(
@@ -280,12 +288,12 @@ class JobRunner:
                 job_id, row["position"],
             )  # fmt: skip
             self.storage.run(
-                "UPDATE jobs SET chunks_done = "
+                "UPDATE jobs SET generation_seconds = ?, chunks_done = "
                 "(SELECT COUNT(*) FROM job_chunks WHERE job_id = ? AND done = 1) WHERE id = ?",
-                job_id, job_id,
+                spent(), job_id, job_id,
             )  # fmt: skip
             self._notify()
-        await self._assemble(job, options, spec)
+        await self._assemble(job, options, spec, spent)
 
     async def _chunk(self, text: str, spec: VoiceSpec) -> np.ndarray:
         for attempt in range(1, CHUNK_ATTEMPTS + 1):
@@ -311,7 +319,9 @@ class JobRunner:
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(spec.engine.ready.wait(), 1)
 
-    async def _assemble(self, job: dict, options: dict, spec: VoiceSpec) -> None:
+    async def _assemble(
+        self, job: dict, options: dict, spec: VoiceSpec, spent: Callable[[], float]
+    ) -> None:
         generation_id = new_id("gen")
         fmt = options["format"]
         name = f"{generation_id}.{EXTENSIONS.get(fmt, fmt)}"
@@ -345,12 +355,16 @@ class JobRunner:
                 partial.unlink(missing_ok=True)
             raise
         partial.replace(final)
+        seconds = spent()
         self.storage.insert(
             "generations", id=generation_id, title=job["title"], text=job["text"],
             engine=spec.engine.id, voice=options["voice"], settings=job["settings"], format=fmt,
             duration=duration, size=final.stat().st_size, peaks=json.dumps(outline), file=name,
-            created=time.time(),
+            created=time.time(), generation_seconds=seconds,
         )  # fmt: skip
-        self.storage.run("UPDATE jobs SET generation_id = ? WHERE id = ?", generation_id, job["id"])
+        self.storage.run(
+            "UPDATE jobs SET generation_id = ?, generation_seconds = ? WHERE id = ?",
+            generation_id, seconds, job["id"],
+        )  # fmt: skip
         self._finish(job["id"], "completed")
         self._clean(job["id"])

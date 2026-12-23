@@ -8,6 +8,15 @@ export const clock = (seconds: number) => {
   return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 };
 
+/** How long something took, such as "2.4 s" or "1 min 5 s". */
+export const took = (seconds: number) => {
+  if (seconds < 59.95) return `${Math.max(0.1, seconds).toFixed(1)} s`;
+  const total = Math.round(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min ${total % 60} s`;
+};
+
 export const bytes = (value: number) => {
   if (value < 1024 ** 2) return `${Math.max(1, Math.round(value / 1024))} KB`;
   if (value < 1024 ** 3) return `${(value / 1024 ** 2).toFixed(1)} MB`;

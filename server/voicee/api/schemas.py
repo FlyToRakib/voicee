@@ -75,6 +75,7 @@ class Job(BaseModel):
     generation_id: str | None
     created: float
     finished: float | None
+    generation_seconds: float = Field(description="Time spent generating, without waiting.")
 
 
 class JobList(BaseModel):
@@ -92,6 +93,9 @@ class Generation(BaseModel):
     size: int
     peaks: list[float]
     created: float
+    generation_seconds: float | None = Field(
+        description="Time it took to make. Unknown for some older voiceovers."
+    )
 
 
 class GenerationList(BaseModel):

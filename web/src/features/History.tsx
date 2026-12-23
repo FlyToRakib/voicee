@@ -8,7 +8,7 @@ import { type Generation, api, downloadGeneration } from "@/lib/api";
 import { closeIf, fromGeneration, play, toggle, usePlayer } from "@/lib/player";
 import { refresh, useVoices } from "@/lib/queries";
 import { useStore } from "@/lib/store";
-import { bytes, clock, describeVoice, plural, when } from "@/lib/text";
+import { bytes, clock, describeVoice, plural, took, when } from "@/lib/text";
 
 const SIZE = 30;
 
@@ -57,7 +57,8 @@ function Item({
           {[
             describeVoice(item.voice, voices).name,
             `${item.settings.speed}x`,
-            clock(item.duration),
+            `${clock(item.duration)} audio`,
+            ...(item.generation_seconds == null ? [] : [`made in ${took(item.generation_seconds)}`]),
             `${item.format.toUpperCase()}, ${bytes(item.size)}`,
             when(item.created),
           ].join("  ·  ")}

@@ -5,6 +5,7 @@ import zipfile
 import av
 import pytest
 
+from voicee import storage
 from voicee.jobs import make_title
 
 
@@ -21,6 +22,8 @@ def test_job_to_history(server):
     assert done["status"] == "completed" and done["progress"] == 1
     item = server.http.get(f"/v1/generations/{done['generation_id']}").json()
     assert item["title"] == "First paragraph is here. Second paragraph is here."
+    assert 0 < item["generation_seconds"] <= done["finished"] - done["created"] + 0.05
+    assert done["generation_seconds"] == item["generation_seconds"]
     assert item["settings"]["speed"] == 1.04 and item["text"] == text
     # 49 spoken characters at 50 ms each, the pause, and a little kept silence.
     assert item["duration"] == pytest.approx(49 * 0.05 / 1.04 + 1 + 0.16, abs=0.05)
@@ -55,6 +58,16 @@ def test_batch_is_all_or_nothing(server):
     bad = server.http.post("/v1/jobs", json={"items": [{"text": "Fine."}, {"text": "  "}]})
     assert bad.status_code == 400 and "Item 2" in bad.json()["error"]["message"]
     assert len(server.http.get("/v1/jobs").json()["data"]) == before
+
+
+def test_generation_time_leaves_out_the_queue(server):
+    slow, quick = create(
+        server, items=[{"text": "\n".join(["SLOW line."] * 6)}, {"text": "Quick."}]
+    )
+    slow, quick = server.finish(slow["id"]), server.finish(quick["id"])
+    waited = quick["finished"] - quick["created"]
+    assert slow["generation_seconds"] > 0.5
+    assert quick["generation_seconds"] < waited - 0.5
 
 
 def test_play_and_follow_while_running(server):
@@ -115,8 +128,10 @@ def test_job_continues_after_app_restart(make_server):
     server.wait(lambda: server.job(job["id"])["chunks_done"] >= 3)
     server.stop()
     again = make_server()
-    assert again.job(job["id"])["chunks_done"] >= 3
+    before = again.job(job["id"])
+    assert before["chunks_done"] >= 3 and before["generation_seconds"] > 0
     done = again.finish(job["id"])
+    assert done["generation_seconds"] > before["generation_seconds"]
     assert done["status"] == "completed"
     [item] = again.http.get("/v1/generations").json()["data"]
     path = again.state.storage.audio_dir / f"{item['id']}.wav"
@@ -128,6 +143,26 @@ def test_full_disk_is_refused(make_server):
     server = make_server(min_free_disk_mb=10**9)
     response = server.http.post("/v1/jobs", json={"input": "Hello."})
     assert response.status_code == 507
+
+
+def test_older_history_gets_its_total_time(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, "MIGRATIONS", storage.MIGRATIONS[:1])
+    old = storage.Storage(tmp_path)
+    for name, batch in (("single", None), ("batched", "batch_1")):
+        old.insert(
+            "generations", id=name, title="", text="", engine="", voice="", settings="{}",
+            format="mp3", duration=1, size=1, peaks="[]", file=name, created=112,
+        )  # fmt: skip
+        old.insert(
+            "jobs", id=name, batch_id=batch, title="", text="", settings="{}", seq=1,
+            status="completed", generation_id=name, created=100, finished=112.5,
+        )  # fmt: skip
+    old.close()
+    monkeypatch.undo()
+    new = storage.Storage(tmp_path)
+    rows = new.rows("SELECT id, generation_seconds FROM generations")
+    new.close()
+    assert {r["id"]: r["generation_seconds"] for r in rows} == {"single": 12.5, "batched": None}
 
 
 def test_title():

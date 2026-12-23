@@ -1606,6 +1606,18 @@
      "created": {
       "type": "number",
       "title": "Created"
+     },
+     "generation_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Generation Seconds",
+      "description": "Time it took to make. Unknown for some older voiceovers."
      }
     },
     "type": "object",
@@ -1619,7 +1631,8 @@
      "duration",
      "size",
      "peaks",
-     "created"
+     "created",
+     "generation_seconds"
     ],
     "title": "Generation"
    },
@@ -1744,6 +1757,11 @@
        }
       ],
       "title": "Finished"
+     },
+     "generation_seconds": {
+      "type": "number",
+      "title": "Generation Seconds",
+      "description": "Time spent generating, without waiting."
      }
     },
     "type": "object",
@@ -1760,7 +1778,8 @@
      "error",
      "generation_id",
      "created",
-     "finished"
+     "finished",
+     "generation_seconds"
     ],
     "title": "Job"
    },

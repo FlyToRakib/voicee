@@ -45,6 +45,17 @@ MIGRATIONS = [
     );
     CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     """,
+    # Older single voiceovers get their total time. In a batch that would be mostly waiting.
+    """
+    ALTER TABLE jobs ADD COLUMN generation_seconds REAL NOT NULL DEFAULT 0;
+    ALTER TABLE generations ADD COLUMN generation_seconds REAL;
+    UPDATE jobs SET generation_seconds = MAX(finished - created, 0)
+        WHERE status = 'completed' AND batch_id IS NULL AND finished IS NOT NULL;
+    UPDATE generations SET generation_seconds = (
+        SELECT j.generation_seconds FROM jobs j
+        WHERE j.generation_id = generations.id AND j.batch_id IS NULL AND j.finished IS NOT NULL
+    );
+    """,
 ]
 
 
