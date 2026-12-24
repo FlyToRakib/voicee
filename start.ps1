@@ -66,7 +66,7 @@ if (-not (Test-Path $index) -or (Get-Item $index).LastWriteTime -lt $source.Last
     $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue
     $major = if ($node) { [int]((& node --version) -replace '^v(\d+).*', '$1') } else { 0 }
     # Without a recent Node.js, a private copy is used and nothing is added to the system.
-    $run = if ($major -ge 22) { @('npx.cmd') } else { @($uv, 'tool', 'run', '--from', 'nodejs-wheel==22.*', 'npx') }
+    $run = @(if ($major -ge 22) { @('npx.cmd') } else { @($uv, 'tool', 'run', '--from', 'nodejs-wheel==22.*', 'npx') })
     $rest = @($run | Select-Object -Skip 1)
     & $run[0] @rest --yes pnpm@11.28.5 install --frozen-lockfile
     if (-not $LASTEXITCODE) { & $run[0] @rest --yes pnpm@11.28.5 run build }
@@ -77,6 +77,6 @@ if (-not (Test-Path $index) -or (Get-Item $index).LastWriteTime -lt $source.Last
 
 if ($SetupOnly) { Write-Step 'Voicee is installed.'; exit 0 }
 $env:PYTHONUTF8 = '1'
-$options = if ($NoBrowser) { @() } else { @('--open') }
+$options = @(if ($NoBrowser) { @() } else { @('--open') })
 & "$root\server\.venv\Scripts\python.exe" -m voicee @options
 exit $LASTEXITCODE
